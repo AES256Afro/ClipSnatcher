@@ -1,6 +1,6 @@
 // ClipSnatcher background worker. No analytics, no remote servers: it only talks to the
 // site that hosts the post you asked for, and to Chrome's own downloads system.
-import { resolve, detectSite, canonicalUrl, ResolveError, hostOf, isHttp, isPlaylist, isSiteMediaUrl, SITE_LABEL } from './lib/resolve.js';
+import { resolve, detectSite, canonicalUrl, ResolveError, hostOf, isHttp, isPlaylist, isSiteMediaUrl, SITE_LABEL, isYouTube, YOUTUBE_MESSAGE } from './lib/resolve.js';
 import { fromOwnPage as fromOwnPageOf, cleanHint, pageLimiter, copyLimiter, itemUrls, siteForSave, foreignUrl, redirectedAway, alreadySaved as alreadySavedIn, pageSaveResult, describeSave } from './lib/trust.js';
 import { addProblem, badgeText } from './lib/problems.js';
 import { cleanBatch, outcome, summary } from './lib/batch.js';
@@ -130,7 +130,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   // Off the three sites only a plain video file can be saved. Most players there stream
   // (a blob: or playlist address), which has no one file behind it to save.
   const streamed = !site && !url && info.menuItemId === 'cs-video';
-  const result = streamed ? { ok: false, error: STREAMED }
+  const result = streamed ? { ok: false, error: isYouTube(pageUrl) ? YOUTUBE_MESSAGE : STREAMED }
     : pageSaveResult(await startDownload(url, hint, { tabId, fromPage: true, expectSite }));
   report(result);
   // A post on another site may be private to the user: don't put its title or details

@@ -98,3 +98,13 @@ routes.push([/fb\.watch\/offsite/, () => ({ url: 'https://attacker.example/page'
 r = await run('https://fb.watch/offsite/'); eq('facebook redirect to another site is refused', /another site/.test(r.err), true);
 routes.push([/facebook\.com\/user\/posts\/two/, () => ({ body: j('1', 'browser_native_hd_url', 'a.mp4') + j('2', 'browser_native_hd_url', 'b.mp4') })]);
 r = await run('https://www.facebook.com/user/posts/two'); eq('facebook post with two videos and no ID is refused', /more than one video/.test(r.err), true);
+
+test('YouTube links say plainly that YouTube is left out, and why', async () => {
+  const { YOUTUBE_MESSAGE, isYouTube } = await import('../extension/lib/resolve.js');
+  for (const link of ['https://www.youtube.com/shorts/228e506SJV', 'https://youtu.be/dQw4w9WgXcQ', 'https://m.youtube.com/watch?v=dQw4w9WgXcQ', 'https://music.youtube.com/watch?v=x', 'https://www.youtube-nocookie.com/embed/x', 'youtube.com/watch?v=x']) {
+    await assert.rejects(resolve(link, {}, { pasted: true }), (e) => e instanceof ResolveError && e.message === YOUTUBE_MESSAGE, link);
+  }
+  assert.equal(isYouTube('https://notyoutube.com/a'), false);
+  assert.equal(isYouTube('https://youtube.com.evil.example/a'), false);
+  await assert.rejects(resolve('https://example.com/page', {}, { pasted: true }), (e) => /can’t save from that site/.test(e.message) && !/yet/.test(e.message));
+});
