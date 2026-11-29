@@ -7,11 +7,11 @@ screen.
 
 ## Where things stand (29 November 2026)
 
-- **GitHub:** the latest release is [1.7.0](https://github.com/AES256Afro/ClipSnatcher/releases/tag/v1.7.0)
-  (faster saves with a long history, save small once, sorting, Retry failed, file-name
-  templates, and a clear message for YouTube links).
-- **Chrome Web Store:** upload `clipsnatcher-1.7.0.zip` with the 1.7.0 description in
-  [listing.md](listing.md). 1.7.0 adds no permissions. Check the dashboard for the version
+- **GitHub:** the latest release is [1.7.1](https://github.com/AES256Afro/ClipSnatcher/releases/tag/v1.7.1):
+  1.7.0 (faster saves with a long history, save small once, sorting, Retry failed, file-name
+  templates, a clear message for YouTube links) plus popup errors shown in full.
+- **Chrome Web Store:** upload `clipsnatcher-1.7.1.zip` with the 1.7.0 description in
+  [listing.md](listing.md) (it fits 1.7.1 too). 1.7.x adds no permissions. Check the dashboard for the version
   the store has; every version you upload must be higher than that one.
 
 ## 1. Get `main` ready

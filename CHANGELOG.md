@@ -2,7 +2,7 @@
 
 All notable changes to ClipSnatcher. Versions match `extension/manifest.json`.
 
-## Unreleased
+## 1.7.1 (2026-11-29)
 
 - **Error messages in the popup are shown in full.** Long ones, like the YouTube message, were cut off after three lines.
 
