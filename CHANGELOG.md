@@ -2,6 +2,10 @@
 
 All notable changes to ClipSnatcher. Versions match `extension/manifest.json`.
 
+## Unreleased
+
+- **Error messages in the popup are shown in full.** Long ones, like the YouTube message, were cut off after three lines.
+
 ## 1.7.0 (2026-11-29)
 
 - **Save small, just this once.** The popup has an **Under N MB** button next to Save: it saves that link (or links) at your size limit without changing the Quality setting.

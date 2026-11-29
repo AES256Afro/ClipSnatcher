@@ -285,6 +285,26 @@ await wait(4000);
 const retried = await evalIn(page, `chrome.storage.local.get('history').then(h => h.history.filter((e) => /retry-me/.test(e.sourceUrl)).map((e) => ({ id: e.id, state: e.state })))`);
 check('"Retry failed" saves the failed download again and replaces its failed row', r === true && retried.length === 1 && retried[0].id !== 'retry-1' && retried[0].state === 'complete', JSON.stringify([r, retried]));
 
+// A YouTube link in the popup gets the whole explanation, not cut off after three lines.
+{
+  const pop = await openPage(`chrome-extension://${EXT}/popup.html`);
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 400, deviceScaleFactor: 1, mobile: false }, pop);
+  r = await evalIn(pop, `new Promise((done) => {
+    document.getElementById('url').value = 'https://www.youtube.com/';
+    document.getElementById('form').requestSubmit(document.getElementById('go'));
+    const t0 = Date.now();
+    const look = () => {
+      const s = document.getElementById('status'), m = s.querySelector('.msg');
+      if (s.classList.contains('err') && m) return done({ text: m.textContent, clipped: m.scrollHeight > m.clientHeight + 1 });
+      if (Date.now() - t0 > 5000) return done(null);
+      setTimeout(look, 50);
+    };
+    look();
+  })`);
+  check('the popup shows the whole YouTube message, not cut off', !!r && /doesn’t save YouTube videos/.test(r.text) && /video file\.$/.test(r.text) && r.clipped === false, JSON.stringify(r));
+  for (const t of (await send('Target.getTargets')).result.targetInfos.filter((x) => x.url.endsWith('/popup.html'))) await send('Target.closeTarget', { targetId: t.targetId });
+}
+
 // Several pasted links are saved by the background worker, so closing the popup straight
 // after pressing Save doesn't stop them.
 {
