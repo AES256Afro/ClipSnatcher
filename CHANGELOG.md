@@ -2,7 +2,7 @@
 
 All notable changes to ClipSnatcher. Versions match `extension/manifest.json`.
 
-## Unreleased
+## 1.7.0 (2026-11-29)
 
 - **Save small, just this once.** The popup has an **Under N MB** button next to Save: it saves that link (or links) at your size limit without changing the Quality setting.
 - **History shows the quality saved**, next to the size: `720p · 8.0 MB`. For videos saved from now on.
