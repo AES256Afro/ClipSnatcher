@@ -5,25 +5,24 @@ paste into each dashboard field is in [listing.md](listing.md); this page is the
 do things in. Dashboard labels are from memory and may be worded slightly differently on
 screen.
 
-## Where things stand (25 November 2026)
+## Where things stand (29 November 2026)
 
-- **GitHub:** the latest release is [1.6.0](https://github.com/AES256Afro/ClipSnatcher/releases/tag/v1.6.0).
-- **Waiting for the next version:** Milestone 9 (faster saves with a long history) is
-  merged into `main`. Milestone 10 (save small once, sorting, Retry failed, file-name
-  templates and more) is pull request #16, not yet merged. Together they add features, so
-  the next version is **1.7.0**.
-- **Chrome Web Store:** check the dashboard for the version it has. Every version you
-  upload must be higher than that one.
+- **GitHub:** the latest release is [1.7.0](https://github.com/AES256Afro/ClipSnatcher/releases/tag/v1.7.0)
+  (faster saves with a long history, save small once, sorting, Retry failed, file-name
+  templates, and a clear message for YouTube links).
+- **Chrome Web Store:** upload `clipsnatcher-1.7.0.zip` with the 1.7.0 description in
+  [listing.md](listing.md). 1.7.0 adds no permissions. Check the dashboard for the version
+  the store has; every version you upload must be higher than that one.
 
 ## 1. Get `main` ready
 
-1. Merge the pull requests that should be in this version (for 1.7.0: #16).
+1. Merge the pull requests that should be in this version.
 2. In `CHANGELOG.md`, check the **Unreleased** section says, in plain words, what users
    will notice.
 
 ## 2. Make the release
 
-Ask Claude to "make the 1.7.0 release", or do it by hand:
+Ask Claude to "make the release", or do it by hand:
 
 1. On a new branch, set the version in `extension/manifest.json`, `package.json`, and both
    `"version"` lines near the top of `package-lock.json`.
