@@ -11,6 +11,7 @@ All notable changes to ClipSnatcher. Versions match `extension/manifest.json`.
 - **File-name templates.** Settings → File name takes a template such as `{date} {author} - {title}`, with `{author}`, `{title}`, `{id}`, `{site}` and `{date}`. Empty keeps the usual name.
 - **Portrait thumbnails** show the middle of the picture instead of the top.
 - **Dark mode:** the X badge in history is readable again.
+- **YouTube links get a clear answer.** Pasting a YouTube link, saving from a YouTube tab with the shortcut, or right-clicking a YouTube video now says ClipSnatcher doesn't save YouTube videos because the Chrome Web Store doesn't allow YouTube downloaders. Before, it said the site "isn't supported yet". Other unsupported sites no longer say "yet" either.
 - **Faster saves with a long history.** Saving a video now writes history twice instead of three times, and updates that change nothing aren't written at all. With 5,000 videos in history, the reply to a save went from about 0.7 to 0.45 seconds on the test computer. The file's location is recorded when the download finishes.
 - Thumbnails free their memory as soon as they are made.
 - For developers: `node browser-tests/run.mjs perf` measures opening, searching and saving with 50 and 5,000 videos; the numbers and the decision to keep history in `chrome.storage.local` are in `docs/performance.md`.

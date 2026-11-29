@@ -41,6 +41,11 @@ export function isSiteMediaUrl(site, url) {
   return /^https:\/\//i.test(url || '') && !!MEDIA_HOSTS[site]?.test(hostOf(url));
 }
 
+// YouTube is left out on purpose: the Chrome Web Store doesn't allow extensions that
+// download from it. Its links get this answer, so nobody waits for support to arrive.
+export const YOUTUBE_MESSAGE = 'ClipSnatcher doesn’t save YouTube videos: the Chrome Web Store doesn’t allow extensions that download from YouTube. It saves from X, Reddit and Facebook posts, and from links straight to a video file.';
+export const isYouTube = (url) => /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(hostOf(url));
+
 export function detectSite(url) {
   const h = hostOf(url).replace(/^(www|m|mobile|web|old|np|new|sh)\./, '');
   if (h === 'x.com' || h === 'twitter.com') return 'x';
@@ -145,12 +150,13 @@ export async function resolve(input, hint = {}, { pasted = false } = {}) {
       throw err;
     }
   }
+  if (isYouTube(url)) throw new ResolveError(YOUTUBE_MESSAGE);
   if (isPlaylist(url)) throw new ResolveError('That link is a stream playlist, not a video file, so it can’t be saved.');
   if (looksLikeDirectVideo(url)) {
     return { site: 'web', id: shortHash(url), title: hint.titleHint || fileStem(url), author: '', sourceUrl: isHttp(hint.pageUrl) ? hint.pageUrl : url, thumb: null, items: [{ kind: 'direct', url, index: 1 }] };
   }
   if (hintSrc) return directFromHint(url, hint, hintSrc, 'web');
-  throw new ResolveError('That site isn’t supported yet. Works with X/Twitter, Reddit and Facebook posts, or direct .mp4 links.');
+  throw new ResolveError('ClipSnatcher can’t save from that site. It saves from X, Reddit and Facebook posts, and from links straight to a video file (.mp4, .webm, .mov).');
 }
 
 function directFromHint(url, hint, src, site) {
