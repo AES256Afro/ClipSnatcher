@@ -17,7 +17,7 @@
     "node": ">=20.3"
   },
   "devDependencies": {
-    "@types/chrome": "0.3.7",
+    "@types/chrome": "0.3.9",
     "typescript": "7.0.2"
   }
 }
