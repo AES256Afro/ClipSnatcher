@@ -125,7 +125,7 @@ function statusHTML(e, it, state, progress, compact) {
   else if (state === 'failed') {
     // Our own verdict (a redirect we stopped) beats Chrome's "cancelled".
     const why = failureReason(e.error === 'REDIRECTED' || !it ? e.error : (it.error || e.error));
-    const full = why === 'cancelled' ? 'Cancelled' : `Failed${why ? `: ${why}` : ''}`;
+    const full = why === 'cancelled' ? 'Canceled' : `Failed${why ? `: ${why}` : ''}`;
     out = `<span class="bad" title="${esc(full)}">${compact && why !== 'cancelled' ? 'Failed' : esc(full)}</span>`;
   } else if (state === 'missing') out = `<span class="bad" title="File moved or deleted">${compact ? 'File missing' : 'File moved or deleted'}</span>`;
   else {
@@ -172,7 +172,7 @@ export function rowHTML(e, live, { compact = false, progress = {}, thumbs = new 
   const main = mainActions(state).filter(([act]) => !(compact && act === 'play'))   // in the popup the thumbnail is enough
     .map(([act, icon, label]) => `<button class="btn ghost${compact ? ' icon' : ''}" data-act="${act}" data-id="${id}" title="${label}" aria-label="${label}: ${title}">${ICON[icon]}${compact ? '' : `<span>${label}</span>`}</button>`).join('');
   const more = `<button class="btn ghost icon" data-act="more" data-id="${id}" title="More" aria-label="More actions: ${title}" aria-haspopup="menu" aria-expanded="false">${ICON.more}</button>`;
-  const star = `<button class="btn ghost icon star${e.fav ? ' on' : ''}" data-act="fav" data-id="${id}" aria-pressed="${e.fav ? 'true' : 'false'}" title="${e.fav ? 'Remove from favourites' : 'Add to favourites'}" aria-label="Favourite: ${title}">${e.fav ? ICON.starOn : ICON.star}</button>`;
+  const star = `<button class="btn ghost icon star${e.fav ? ' on' : ''}" data-act="fav" data-id="${id}" aria-pressed="${e.fav ? 'true' : 'false'}" title="${e.fav ? 'Remove from favorites' : 'Add to favorites'}" aria-label="Favorite: ${title}">${e.fav ? ICON.starOn : ICON.star}</button>`;
   const note = e.note ? `<div class="note-line" title="${esc(e.note)}">${esc(e.note)}</div>` : '';
   return `<div class="row" role="listitem" data-id="${id}" data-state="${state}">
     ${thumb}
@@ -356,7 +356,7 @@ export async function handleAction(act, entry, say, cached) {
     }
     case 'fav': {
       const r = await send({ type: 'clipsnatcher:setFav', id: entry.id, fav: !entry.fav });
-      return r?.ok ? undefined : say('Couldn\u2019t change the favourite.', 'err');
+      return r?.ok ? undefined : say('Couldn\u2019t change the favorite.', 'err');
     }
     case 'note':
       return editNote(entry, say);

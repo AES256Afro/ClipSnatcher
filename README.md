@@ -69,9 +69,9 @@ If a save fails while you're looking elsewhere (a Reddit merge that fails after 
 
 In Settings, choose **Best available**, **Smaller** (720p or the next size down), or **the best version under N MB**. The last one is for chat apps with an upload limit: ClipSnatcher checks each version's size with the site and saves the best one that fits, or the smallest if none does, and tells you its size. For a one-off, the popup's **Under N MB** button saves just that link at your size limit, whatever Quality is set to. History shows the quality each video was saved at (for example `720p · 8.0 MB`).
 
-## Favourites, notes and backups
+## Favorites, notes and backups
 
-Star a video and add a short note from its **More** menu; notes are searchable, and **Favourites** in history shows only starred videos. **Back up history** in Settings saves everything (entries, notes, favourites, thumbnails, not the videos) to one file, and **Restore from a backup** adds it back on this or another computer. **Clear history** can be undone from Settings until you close Chrome.
+Star a video and add a short note from its **More** menu; notes are searchable, and **Favorites** in history shows only starred videos. **Back up history** in Settings saves everything (entries, notes, favorites, thumbnails, not the videos) to one file, and **Restore from a backup** adds it back on this or another computer. **Clear history** can be undone from Settings until you close Chrome.
 
 ## Where files go
 
@@ -143,6 +143,6 @@ GitHub runs the first four on every push, and runs the tests again on Windows, w
 
 Pushing the tag also runs `.github/workflows/release.yml`, which checks and tests that tag, then publishes a GitHub release with the store zip and the two copy helper downloads (`npm run build:helper` makes them locally). Settings links to those downloads, so every version tag needs its release.
 
-## Licence
+## License
 
 MIT. See [LICENSE](LICENSE).
