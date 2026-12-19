@@ -35,7 +35,7 @@ THREE WAYS TO SAVE
 • Open the extension and paste a post link, or up to 20 at once. They keep saving even if you close the popup.
 
 SEARCHABLE HISTORY
-Every saved video is listed with its post title, author, site and date. Search by title, author, site, link or your own notes, and star your favourites. Sort by newest, oldest, largest or title, and see how much disk space your videos take. Click a thumbnail to play the video, or show it in its folder, open the original post, download it again, or remove it with Undo. Rows show live download progress and say plainly when something failed, and Retry failed tries every failed download again.
+Every saved video is listed with its post title, author, site and date. Search by title, author, site, link or your own notes, and star your favorites. Sort by newest, oldest, largest or title, and see how much disk space your videos take. Click a thumbnail to play the video, or show it in its folder, open the original post, download it again, or remove it with Undo. Rows show live download progress and say plainly when something failed, and Retry failed tries every failed download again.
 
 SIZE THAT FITS
 Choose the best quality, a smaller version, or the best version under a size you pick, so a clip fits your chat app's upload limit. Need one clip small just this once? The popup's size-limit button saves it under your limit without changing the setting. History shows the quality each video was saved at. Already saved a post? ClipSnatcher tells you instead of saving it twice.
