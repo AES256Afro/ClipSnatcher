@@ -24,15 +24,15 @@ The title and summary are read from the manifest, so there is nothing to paste f
 
 ## Store listing tab
 
-**Description** (for 1.7.0; for 1.6.0, leave out the sorting, Retry failed, size-limit button, saved quality and template sentences)
+**Description** (for 1.8.0)
 
 ```
-ClipSnatcher saves videos from X (Twitter), Reddit and Facebook posts to your computer and keeps a searchable history of what you saved.
+ClipSnatcher saves videos from X (Twitter), Reddit, Facebook, Instagram and Bluesky posts to your computer and keeps a searchable history of what you saved.
 
 THREE WAYS TO SAVE
 • Hover over a video and click the Save button that appears
 • Right-click a video or a post link
-• Open the extension and paste a post link, or up to 20 at once. They keep saving even if you close the popup.
+• Open the extension and paste a post link, or up to 20 at once. They keep saving even if you close the popup. (X links save while the post is open in an x.com tab.)
 
 SEARCHABLE HISTORY
 Every saved video is listed with its post title, author, site and date. Search by title, author, site, link or your own notes, and star your favorites. Sort by newest, oldest, largest or title, and see how much disk space your videos take. Click a thumbnail to play the video, or show it in its folder, open the original post, download it again, or remove it with Undo. Rows show live download progress and say plainly when something failed, and Retry failed tries every failed download again.
@@ -40,8 +40,8 @@ Every saved video is listed with its post title, author, site and date. Search b
 SIZE THAT FITS
 Choose the best quality, a smaller version, or the best version under a size you pick, so a clip fits your chat app's upload limit. Need one clip small just this once? The popup's size-limit button saves it under your limit without changing the setting. History shows the quality each video was saved at. Already saved a post? ClipSnatcher tells you instead of saving it twice.
 
-ORGANIZED DOWNLOADS
-Videos are saved to a ClipSnatcher folder inside your Downloads folder, sorted by site, and named after the post. Or name them your way with a template such as {date} {author} - {title}.
+EASY TO FIND
+Videos are saved straight into your Downloads folder and named after the post. Prefer a ClipSnatcher folder with a subfolder per site? Turn it on in Settings. Or name files your way with a template such as {date} {author} - {title}.
 
 REDDIT VIDEOS WITH SOUND
 Reddit stores video and audio separately. ClipSnatcher joins them on your computer without re-encoding, so quality is unchanged.
@@ -52,6 +52,7 @@ If a save fails while you're looking elsewhere, the toolbar icon shows a red cou
 PRIVATE BY DESIGN
 • No accounts, no analytics, no tracking
 • No servers: the extension talks only to the site hosting the post you chose
+• Instagram saves use your Instagram login in this browser; nothing is sent anywhere else
 • Your history is stored only in your browser. Back it up to a file, restore it on another computer, or clear it (with Undo)
 
 OPTIONAL: COPY A VIDEO TO THE CLIPBOARD (macOS and Windows)
@@ -120,12 +121,13 @@ The extension needs access to x.com, twitter.com, reddit.com, facebook.com, inst
 ```
 No login is needed for the basic test.
 1. Click the ClipSnatcher toolbar icon.
-2. Paste this link and click Save: https://x.com/elonmusk/status/1585341984679469056
-3. The video downloads to Downloads/ClipSnatcher/X/.
-4. Click the clock icon in the popup to open the history page and search for "sink".
-5. Optional permission: open Settings, and under "When something goes wrong" tick "Also show a system notification". Chrome asks for the notifications permission only then.
-6. Size limit: paste the same link again and click "Under 10 MB" (it shows the limit set in Settings). It says the post was saved before; choose "Save again" to save the version under that size.
-The native messaging helper is optional and not required for any of the above.
+2. Paste this Bluesky link and click Save: https://bsky.app/profile/bsky.app/post/3n4pwhcnzok2b
+3. The video downloads to the Downloads folder, named after the post.
+4. Click the clock icon in the popup to open the history page and search for "editing".
+5. X: open https://x.com/elonmusk/status/1585341984679469056 in a tab, hover over the video and click the Save button that appears. X no longer gives its posts to extensions directly, so ClipSnatcher reads the post from that open x.com tab (with a packaged, read-only function); this is what the scripting permission is used for.
+6. Optional permission: open Settings, and under "When something goes wrong" tick "Also show a system notification". Chrome asks for the notifications permission only then.
+7. Size limit: paste the Bluesky link again and click "Under 10 MB" (it shows the limit set in Settings). It says the post was saved before; choose "Save again" to save the version under that size.
+Instagram saves need an Instagram login and are not required for this test. The native messaging helper is optional and not required for any of the above.
 ```
 
 ## Account tab (once per developer account)

@@ -16,10 +16,9 @@ screen.
   [release](https://github.com/AES256Afro/ClipSnatcher/releases/tag/v1.8.0).
   - 1.8.0 adds website access (Instagram, Bluesky and their media hosts). The host and
     `scripting` justifications in [listing.md](listing.md) already cover it.
-  - The **description** and **test instructions** in [listing.md](listing.md) still
-    describe 1.7.0: three sites, a `ClipSnatcher/X` folder, and a pasted X link that now
-    works only while that post is open in an x.com tab. Update both there before
-    uploading.
+  - Paste the 1.8.0 **description** and **test instructions** from
+    [listing.md](listing.md). The test now starts with a Bluesky link, because a pasted
+    X link saves only while that post is open in an x.com tab.
   - Because of the new website access, Chrome turns ClipSnatcher off for existing users
     until they accept it (see **Permission prompts** below).
 
