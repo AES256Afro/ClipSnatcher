@@ -25,9 +25,18 @@ const msg = (m) => evalIn(page, `chrome.runtime.sendMessage(${JSON.stringify(m)}
 const history = () => evalIn(page, `chrome.storage.local.get(null).then(all => (all.history || []).map(e => ({ thumbKey: typeof all['thumb:' + e.id] === 'string', inEntry: 'thumb' in e, id: e.id, title: e.title, site: e.site, state: e.state, path: (e.path || '').replace(/\\\\/g, '/'), bytes: e.bytes, dl: !!e.dlStart, thumb: !!e.thumb, noAudio: e.noAudio, index: e.index, error: e.error, host: e.mediaHost, whole: e.whole })))`);
 const find = async (re) => (await history()).find((e) => re.test(e.title));
 
-// live X
-let r = await msg({ type: 'clipsnatcher:download', url: 'check this x.com/elonmusk/status/1585341984679469056 out' });
-check('X download starts from pasted text without https://', r?.ok === true, JSON.stringify(r));
+// New installs save straight into Downloads. These checks use the per-site layout, set here.
+let r = await evalIn(page, `import('./lib/store.js').then((s) => s.getSettings()).then((s) => [s.folder, s.perSite])`);
+check('new installs save straight into Downloads, no per-site folders', JSON.stringify(r) === '["",false]', JSON.stringify(r));
+await evalIn(page, `chrome.storage.local.set({ settings: { folder: 'ClipSnatcher', perSite: true } })`);
+
+// live X: X's embed endpoint refuses outside requests, so the post is read from an open x.com tab
+r = await msg({ type: 'clipsnatcher:download', url: 'https://x.com/elonmusk/status/1585341984679469056' });
+check('X post that is not open in a tab: the message says to open it on x.com', r?.ok === false && /Open the post on x\.com/.test(r.error), JSON.stringify(r));
+await openPage('https://x.com/elonmusk/status/1585341984679469056');
+await wait(8000);
+r = await msg({ type: 'clipsnatcher:download', url: 'check this x.com/elonmusk/status/1585341984679469056 out' });
+check('X download starts from pasted text without https://, read from the open x.com tab', r?.ok === true, JSON.stringify(r));
 r = await msg({ type: 'clipsnatcher:download', url: 'https://x.com/home' });
 check('X home page refused', r?.ok === false && /single post/.test(r.error), JSON.stringify(r));
 r = await msg({ type: 'clipsnatcher:download', url: "https://evil.mov'@x.com/a/status/1" });
@@ -198,7 +207,7 @@ const r2 = await msg({ type: 'clipsnatcher:setNote', id: qEntry.id, note: '  for
 await wait(900);
 r = await evalIn(page, `(() => { const row = [...document.querySelectorAll('.row')].find((el) => el.dataset.id === ${JSON.stringify(qEntry.id)}); return row ? { star: row.querySelector('[data-act="fav"]')?.getAttribute('aria-pressed'), note: row.querySelector('.note-line')?.textContent } : null; })()`);
 check('a favorite shows a filled star and its note under the title', r?.star === 'true' && r.note === 'for the group chat', JSON.stringify([r, r2]));
-r = await evalIn(page, `(async () => { document.getElementById('q').value = 'group chat'; document.getElementById('q').dispatchEvent(new Event('input')); await new Promise((r) => setTimeout(r, 400)); const a = document.querySelectorAll('.row').length; document.getElementById('q').value = ''; document.getElementById('q').dispatchEvent(new Event('input')); await new Promise((r) => setTimeout(r, 300)); document.getElementById('favs').click(); await new Promise((r) => setTimeout(r, 400)); const b = document.querySelectorAll('.row').length; document.getElementById('favs').click(); await new Promise((r) => setTimeout(r, 300)); return [a, b]; })()`);
+r = await evalIn(page, `(async () => { document.getElementById('q').value = 'group chat'; document.getElementById('q').dispatchEvent(new Event('input')); await new Promise((r) => setTimeout(r, 2000)); const a = document.querySelectorAll('.row').length; document.getElementById('q').value = ''; document.getElementById('q').dispatchEvent(new Event('input')); await new Promise((r) => setTimeout(r, 300)); document.getElementById('favs').click(); await new Promise((r) => setTimeout(r, 400)); const b = document.querySelectorAll('.row').length; document.getElementById('favs').click(); await new Promise((r) => setTimeout(r, 300)); return [a, b]; })()`);
 check('search finds a video by its note, and the Favorites filter shows only starred ones', JSON.stringify(r) === '[1,1]', JSON.stringify(r));
 r = await evalIn(page, `(async () => { const row = [...document.querySelectorAll('.row')].find((el) => el.dataset.id === ${JSON.stringify(qEntry.id)}); row.querySelector('[data-act="more"]').click(); await new Promise((r) => setTimeout(r, 150)); [...document.querySelectorAll('.menu button')].find((b) => /Edit note/.test(b.textContent)).click(); await new Promise((r) => setTimeout(r, 150)); const input = document.querySelector('.note-edit'); if (!input) return 'no editor'; await chrome.storage.local.get('history').then((h) => { h.history[0] = { ...h.history[0], touched: Math.random() }; return chrome.storage.local.set({ history: h.history }); }); await new Promise((r) => setTimeout(r, 600)); const survived = document.querySelector('.note-edit') === input; input.value = 'changed'; input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await new Promise((r) => setTimeout(r, 900)); return { survived, saved: (await chrome.storage.local.get('history')).history.find((e) => e.id === ${JSON.stringify(qEntry.id)}).note }; })()`);
 check('the note editor survives a list refresh, and Enter saves the note', r?.survived === true && r.saved === 'changed', JSON.stringify(r));

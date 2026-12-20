@@ -18,7 +18,7 @@ let ext = await attach((await send('Target.createTarget', { url: `chrome-extensi
 await wait(800);
 const history = () => evalIn(ext, `chrome.storage.local.get('history').then(h => (h.history || []).map(e => ({ title: e.title, site: e.site, state: e.state, src: e.sourceUrl })))`);
 // seed one entry so there is something for a page to try to steal or delete
-await evalIn(ext, `chrome.storage.local.set({ history: [{ id: 'seed', title: 'Private seed entry', author: '', site: 'web', sourceUrl: 'https://example.com/', path: '/Users/you/secret.mp4', downloadId: null, state: 'complete', bytes: 1, createdAt: Date.now(), thumb: null }] })`);
+await evalIn(ext, `chrome.storage.local.set({ settings: { folder: 'ClipSnatcher', perSite: true }, history: [{ id: 'seed', title: 'Private seed entry', author: '', site: 'web', sourceUrl: 'https://example.com/', path: '/Users/you/secret.mp4', downloadId: null, state: 'complete', bytes: 1, createdAt: Date.now(), thumb: null }] })`);
 
 const tab = (await send('Target.createTarget', { url: 'about:blank' })).result.targetId;
 const ts = await attach(tab);

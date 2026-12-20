@@ -76,7 +76,7 @@ Only save videos you have the right to download. ClipSnatcher does not work with
 **Single purpose**
 
 ```
-Save videos from social media posts (X, Reddit, Facebook) to the user's computer and keep a local, searchable history of those downloads.
+Save videos from social media posts (X, Reddit, Facebook, Instagram, Bluesky) to the user's computer and keep a local, searchable history of those downloads.
 ```
 
 **Permission justifications** (one box each)
@@ -89,7 +89,7 @@ Save videos from social media posts (X, Reddit, Facebook) to the user's computer
 | unlimitedStorage | `The local history includes a small thumbnail per saved video, which can exceed the default storage limit over time.` |
 | contextMenus | `Adds "Save video" items to the right-click menu on videos and post links.` |
 | offscreen | `Reddit serves video and audio as separate files. An offscreen page joins them locally into one MP4 and hands it to the downloads system.` |
-| scripting | `When the extension is installed or updated, adds its Save-button script again to X, Reddit and Facebook tabs that were already open, so Save keeps working without the user refreshing the page. It only runs the extension's own packaged content script, only on those sites, and never runs remote or page-supplied code.` |
+| scripting | `When the extension is installed or updated, adds its Save-button script again to X, Reddit, Facebook, Instagram and Bluesky tabs that were already open, so Save keeps working without the user refreshing the page. When the user saves an X post, runs a packaged read-only function in an open x.com tab to read that post's video addresses from the page (X's embed endpoint no longer answers extensions). It only runs code packaged in the extension, only on those sites, and never runs remote or page-supplied code.` |
 | activeTab | `When the user picks "Save video" from the right-click menu on another website, reads that page's title so the saved file gets a useful name.` |
 | notifications (optional) | `Shows a system notification when a save the user started fails out of sight (for example a Reddit merge that fails after the tab was closed). It is an optional permission, requested only when the user switches notifications on in Settings.` |
 | nativeMessaging (optional) | `Talks to an optional helper the user installs themselves, which copies a saved video file to the clipboard. It is an optional permission, requested only when the user switches the helper on in Settings.` |
@@ -97,7 +97,7 @@ Save videos from social media posts (X, Reddit, Facebook) to the user's computer
 **Host permission justification**
 
 ```
-The extension needs access to x.com, twitter.com, reddit.com, facebook.com and their media hosts (twimg.com, redd.it, fbcdn.net) to show a Save button on videos, look up the video file for the post the user chose, and download it. When the user opens the popup on one of these sites, it reads that tab's address to pre-fill the link field. If a post's video is hosted somewhere else, the extension asks the user before downloading from that host.
+The extension needs access to x.com, twitter.com, reddit.com, facebook.com, instagram.com, bsky.app and their media hosts (twimg.com, redd.it, fbcdn.net, cdninstagram.com, video.bsky.app), plus Bluesky's public API (public.api.bsky.app) and account directory (plc.directory), to show a Save button on videos, look up the video file for the post the user chose, and download it. When the user opens the popup on one of these sites, it reads that tab's address to pre-fill the link field. If a post's video is hosted somewhere else, the extension asks the user before downloading from that host.
 ```
 
 | Field | Value |

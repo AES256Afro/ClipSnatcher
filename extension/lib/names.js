@@ -1,7 +1,7 @@
 // File and folder naming. Shared by the background worker (which saves files) and the
 // Settings page (which previews the name), so the preview is always what you get.
 
-export const FOLDER_NAMES = { x: 'X', reddit: 'Reddit', facebook: 'Facebook', web: 'Web' };
+export const FOLDER_NAMES = { x: 'X', reddit: 'Reddit', facebook: 'Facebook', instagram: 'Instagram', bluesky: 'Bluesky', web: 'Web' };
 
 // Makes text safe to use as one path segment, at most `max` characters long.
 export function sanitize(s, max = 90) {

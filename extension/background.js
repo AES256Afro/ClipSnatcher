@@ -1,6 +1,7 @@
 // ClipSnatcher background worker. No analytics, no remote servers: it only talks to the
 // site that hosts the post you asked for, and to Chrome's own downloads system.
-import { resolve, detectSite, canonicalUrl, ResolveError, hostOf, isHttp, isPlaylist, isSiteMediaUrl, SITE_LABEL, isYouTube, YOUTUBE_MESSAGE } from './lib/resolve.js';
+import { resolve, detectSite, canonicalUrl, ResolveError, hostOf, isHttp, isPlaylist, isSiteMediaUrl, SITE_LABEL, SITES_TEXT, isYouTube, YOUTUBE_MESSAGE } from './lib/resolve.js';
+import { readXPostInPage } from './lib/xpage.js';
 import { fromOwnPage as fromOwnPageOf, cleanHint, pageLimiter, copyLimiter, itemUrls, siteForSave, foreignUrl, redirectedAway, alreadySaved as alreadySavedIn, pageSaveResult, describeSave } from './lib/trust.js';
 import { addProblem, badgeText } from './lib/problems.js';
 import { cleanBatch, outcome, summary } from './lib/batch.js';
@@ -18,6 +19,9 @@ const POST_PATTERNS = [
   '*://x.com/*/status/*', '*://twitter.com/*/status/*', '*://mobile.twitter.com/*/status/*',
   '*://*.reddit.com/*/comments/*', '*://redd.it/*', '*://v.redd.it/*', '*://*.reddit.com/r/*/s/*',
   '*://*.facebook.com/*/videos/*', '*://*.facebook.com/reel/*', '*://*.facebook.com/watch*', '*://*.facebook.com/share/*', '*://fb.watch/*',
+  '*://*.instagram.com/p/*', '*://*.instagram.com/reel/*', '*://*.instagram.com/reels/*', '*://*.instagram.com/tv/*',
+  '*://*.instagram.com/*/p/*', '*://*.instagram.com/*/reel/*',
+  '*://bsky.app/profile/*/post/*',
 ];
 
 // Pages that are themselves one post. Wider than POST_PATTERNS, which is for links:
@@ -91,7 +95,7 @@ async function reattachPages() {
   }
 }
 
-const STREAMED = 'This site streams its video in pieces, so there’s no single file to save. ClipSnatcher saves videos from X, Reddit and Facebook posts, and from links straight to a video file.';
+const STREAMED = 'This site streams its video in pieces, so there’s no single file to save. ClipSnatcher saves videos from ' + SITES_TEXT + ' posts, and from links straight to a video file.';
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   const tabId = tab?.id ?? null;
@@ -307,7 +311,7 @@ async function startDownload(url, hint = {}, ctx = {}) {
   if (!url) return { ok: false, error: ctx.fromPage ? 'Couldn’t tell which post this video belongs to. Open the post itself, then save from there.' : 'Paste a link to a post first.' };
   let r;
   try {
-    r = await resolve(url, hint, { pasted: !!ctx.pasted });
+    r = await resolve(url, hint, { pasted: !!ctx.pasted, readXPost: (id) => readXPost(id, ctx.tabId) });
   } catch (e) {
     if (e instanceof ResolveError) return { ok: false, error: e.message };
     console.error('ClipSnatcher: unexpected error while resolving', e);
@@ -740,7 +744,7 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   if (command === 'save-video') {
     const pageUrl = tab?.url || '';
     const site = detectSite(pageUrl);
-    if (!isHttp(pageUrl)) return report({ ok: false, error: 'ClipSnatcher can\u2019t save from this tab. Open a post on X, Reddit or Facebook (or a video file) and try again.' });
+    if (!isHttp(pageUrl)) return report({ ok: false, error: 'ClipSnatcher can\u2019t save from this tab. Open a post on X, Reddit, Facebook, Instagram or Bluesky (or a video file) and try again.' });
     tellTab(tab.id, site, { pending: true });
     const result = pageSaveResult(await startDownload(pageUrl, cleanHint({ titleHint: tab.title }, pageUrl), { tabId: tab.id, fromPage: true, expectSite: site || 'web' }));
     report(result);
@@ -880,6 +884,27 @@ async function helperStatus() {
   if (!(await hasHelperPermission())) return { ok: false, permission: false };
   const res = await askHelper({ action: 'ping' });
   return { ok: !!res?.ok, permission: true, restart: !!res?.restart, version: res?.version, detail: res?.detail };
+}
+
+/* ------------------------------------------------------------- X posts in tabs */
+
+const X_TABS_TRIED = 8;
+
+// Finds an X post in the user's open x.com tabs (the tab the save came from first).
+// See lib/xpage.js for why. Resolves to the page's raw answer, or null.
+async function readXPost(id, preferTabId) {
+  let tabs = [];
+  try { tabs = await chrome.tabs.query({ url: ['https://x.com/*', 'https://twitter.com/*'] }); } catch { return null; }
+  tabs = tabs.filter((t) => t.id != null && !t.discarded)
+    .sort((a, b) => Number(b.id === preferTabId) - Number(a.id === preferTabId) || Number(!!b.active) - Number(!!a.active))
+    .slice(0, X_TABS_TRIED);
+  for (const tab of tabs) {
+    try {
+      const [res] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, world: 'MAIN', func: readXPostInPage, args: [String(id)] });
+      if (res?.result) return res.result;
+    } catch { /* tab closed, or showing an error page */ }
+  }
+  return null;
 }
 
 /* --------------------------------------------------------------- thumbnails */

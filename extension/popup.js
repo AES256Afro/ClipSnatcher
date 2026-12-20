@@ -175,7 +175,7 @@ getSettings().then((s) => {
   $('small').title = `Save the best version under ${s.maxMB} MB this time (for chat apps with an upload limit). Change the limit in Settings.`;
 }).catch(() => {});
 
-const EMPTY = '<div class="empty">Nothing saved yet. Point at a video on X, Reddit or Facebook and press <b>Save</b>, or paste a post link above.</div>';
+const EMPTY = '<div class="empty">Nothing saved yet. Point at a video on X, Reddit, Facebook, Instagram or Bluesky and press <b>Save</b>, or paste a post link above.</div>';
 let entries = [], live = new Map(), renderNo = 0, progressTimer = 0;
 const seenStates = new Map();   // entry id -> state at the last render
 async function render() {

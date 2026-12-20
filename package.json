@@ -1,8 +1,8 @@
 {
   "name": "clipsnatcher",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "private": true,
-  "description": "Chrome extension that saves videos from X, Reddit and Facebook posts. The extension itself is in extension/ and needs no build step.",
+  "description": "Chrome extension that saves videos from X, Reddit, Facebook, Instagram and Bluesky posts. The extension itself is in extension/ and needs no build step.",
   "license": "MIT",
   "type": "module",
   "scripts": {

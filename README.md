@@ -41,7 +41,8 @@ If you installed ClipSnatcher from the Chrome Web Store, you don't need this pro
 | Path | What it is |
 |---|---|
 | `extension/` | The Chrome extension (Manifest V3, plain JavaScript, no build step) |
-| `extension/lib/resolve.js` | Finds the video file for X, Reddit and Facebook links |
+| `extension/lib/resolve.js` | Finds the video file for X, Reddit, Facebook, Instagram and Bluesky links |
+| `extension/lib/xpage.js` | Reads an X post from an open x.com tab (X's embed endpoint now refuses outside requests) |
 | `extension/lib/mux.js` | Joins Reddit's separate video and audio into one MP4 without re-encoding |
 | `extension/lib/store.js` | Settings and history, kept in `chrome.storage.local` |
 | `extension/lib/names.js` | File and folder naming, shared by saving and the Settings preview |
@@ -54,7 +55,7 @@ If you installed ClipSnatcher from the Chrome Web Store, you don't need this pro
 
 ## Three ways to save a video
 
-- **Hover:** point at a video on X, Reddit or Facebook and click the **Save** button that appears in its top-right corner.
+- **Hover:** point at a video on X, Reddit, Facebook, Instagram or Bluesky and click the **Save** button that appears in its top-right corner.
 - **Right-click:** right-click a video or a post link and choose the **Save video** item marked ClipSnatcher.
 - **Paste:** click the toolbar icon (or press `Alt+Shift+V`), paste a post link, and press **Save**. If the current tab is already a post, its link is filled in for you. You can paste up to 20 links at once; they keep saving even if you close the popup, and it shows a summary when you next open it.
 - **Keyboard:** `Alt+Shift+S` saves the video in the current tab. `Alt+Shift+C` (`Alt+Shift+D` on Windows, where Chrome doesn't allow Alt+Shift+C) copies the last saved video to the clipboard (macOS and Windows, needs the helper). Change the keys at `chrome://extensions/shortcuts`.

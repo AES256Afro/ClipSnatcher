@@ -9,7 +9,9 @@
   const host = location.hostname;
   const SITE = /(^|\.)(x|twitter)\.com$/.test(host) ? 'x'
     : /(^|\.)reddit\.com$/.test(host) ? 'reddit'
-    : /(^|\.)facebook\.com$/.test(host) ? 'facebook' : null;
+    : /(^|\.)facebook\.com$/.test(host) ? 'facebook'
+    : /(^|\.)instagram\.com$/.test(host) ? 'instagram'
+    : host === 'bsky.app' ? 'bluesky' : null;
   if (!SITE) return;
   // Tried in order, so one player always maps to the same element whatever part of it is hovered.
   const CONTAINERS = {
@@ -245,6 +247,30 @@
         info.postUrl = location.href;      // a layout without post elements: the page is the post
       }
       // A player outside every post (an ad, a recommendation) gets no post: we don't guess.
+    } else if (SITE === 'instagram') {
+      // A post in the feed is an <article> whose time stamp links to the post.
+      // The same address shapes the resolver accepts (igShortcode in lib/resolve.js).
+      const onePost = /^\/(?:[A-Za-z0-9._]{1,30}\/)?(?:p|reels?|tv)\/[A-Za-z0-9_-]{5,64}\/?$/.test(location.pathname);
+      const article = container.closest('article');
+      const timeLink = article?.querySelector('a[href*="/p/"] time, a[href*="/reel/"] time')?.closest('a');
+      if (timeLink && article.querySelectorAll('video').length === 1) info.postUrl = timeLink.href;
+      else if (timeLink) {
+        info.postUrl = timeLink.href;
+        // A carousel: tell the resolver which of its videos this is.
+        const vids = [...article.querySelectorAll('video')];
+        const i = video ? vids.indexOf(video) : -1;
+        if (i >= 0) info.index = i + 1;
+      } else if (!article && onePost) info.postUrl = location.href;   // a reel or post page
+    } else if (SITE === 'bluesky') {
+      // Each post is a feed or thread item; its first link to a post itself is its own time
+      // stamp. Links to /edit-history, /liked-by and the like don't count. The post a thread
+      // page is about has no time stamp link: there the page address is that post.
+      // A post without a video of its own gets the one in the post it quotes (resolver).
+      const isPost = /^\/profile\/[^/]+\/post\/[A-Za-z0-9]+\/?$/;
+      const item = container.closest('[data-testid^="feedItem-"], [data-testid^="postThreadItem-"]');
+      const own = item && [...item.querySelectorAll('a[href*="/post/"]')].find((a) => isPost.test(new URL(a.href).pathname));
+      if (own) info.postUrl = own.href;
+      else if (item && isPost.test(location.pathname)) info.postUrl = location.href;
     } else if (SITE === 'facebook') {
       const p = location.pathname;
       // The same page shapes the resolver accepts as one video (fbVideoId in lib/resolve.js).

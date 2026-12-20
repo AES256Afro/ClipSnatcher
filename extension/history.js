@@ -37,7 +37,7 @@ function say(text, kind = '', action = null, { sticky = false } = {}) {
   if (kind !== 'err' && !action && !sticky) noticeTimer = setTimeout(() => say(''), 4500);
 }
 
-const SITE_WORDS = { x: 'x twitter', reddit: 'reddit', facebook: 'facebook fb', web: 'web other' };
+const SITE_WORDS = { x: 'x twitter', reddit: 'reddit', facebook: 'facebook fb', instagram: 'instagram ig insta', bluesky: 'bluesky bsky', web: 'web other' };
 const searchText = new WeakMap();   // entry -> lower-case text to search, built once per entry
 function matches(e, terms) {
   if (site && e.site !== site) return false;
@@ -49,7 +49,7 @@ function matches(e, terms) {
 }
 
 const EMPTY_ALL = `<div class="empty">No videos yet. Three ways to save one:
-  <ul><li>Point at a video on X, Reddit or Facebook and press <b>Save</b>.</li>
+  <ul><li>Point at a video on X, Reddit, Facebook, Instagram or Bluesky and press <b>Save</b>.</li>
   <li>Right-click a video or a post link and choose the ClipSnatcher item.</li>
   <li>Click the toolbar icon and paste a post link.</li></ul></div>`;
 const EMPTY_FILTERED = '<div class="empty">Nothing matches that search or filter.</div>';
