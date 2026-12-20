@@ -9,7 +9,19 @@ const media = (name) => Buffer.from(files[name]);
 const xPage = `<!doctype html><meta charset="utf-8"><title>Fake X page</title><body style="margin:0;background:#000;color:#fff;font:14px sans-serif">
 <article style="margin:60px;width:520px"><a href="/elonmusk/status/1585341984679469056"><time>10:00</time></a>
 <div data-testid="videoPlayer" style="width:480px;height:270px;background:#234"><video style="width:480px;height:270px" muted></video></div></article>
-<div id="elsewhere" style="margin:60px;width:300px;height:100px;background:#222">no video here</div></body>`;
+<div id="elsewhere" style="margin:60px;width:300px;height:100px;background:#222">no video here</div>
+<script>
+// Real x.com keeps each post in the React props of the component above its <article>;
+// ClipSnatcher reads it from there (lib/xpage.js). This is that post as x.com holds it.
+const v = (bitrate, size, file) => ({ content_type: 'video/mp4', bitrate, url: 'https://video.twimg.com/ext_tw_video/1585341912877146112/pu/vid/' + size + '/' + file + '.mp4?tag=14' });
+const tweet = { id_str: '1585341984679469056', full_text: 'Entering Twitter HQ – let that sink in! https://t.co/D68z4K2wq7', user: { screen_name: 'elonmusk' },
+  extended_entities: { media: [{ type: 'video', media_url_https: 'https://pbs.twimg.com/ext_tw_video_thumb/1585341912877146112/pu/img/DwJ7wlGIe9iryk6N.jpg',
+    video_info: { duration_millis: 9301, variants: [
+      { content_type: 'application/x-mpegURL', url: 'https://video.twimg.com/ext_tw_video/1585341912877146112/pu/pl/TyyErONagoNhghKI.m3u8' },
+      v(256000, '480x270', '6tarM2TjLH1Ahh90'), v(832000, '640x360', 'UOvGixKQhzYgqVGG'),
+      v(2176000, '1280x720', 'cwj11yOgYZ05R_sY'), v(10368000, '1920x1080', 'aeoVUvTgj4wHShhN')] } }] } };
+document.querySelector('article').__reactFiber$fake = { memoizedProps: { className: 'x' }, return: { memoizedProps: { tweet }, return: null } };
+</script></body>`;
 const fbFeed = `<!doctype html><meta charset="utf-8"><title>Facebook</title><body style="margin:0;background:#f0f2f5;font:14px sans-serif">
 <div role="article" style="position:absolute;left:40px;top:20px"><div data-video-id="5471242699683085"><div><div><video style="width:400px;height:200px;background:#345" muted></video></div></div></div></div>
 <div role="article" data-ad-video style="position:absolute;left:40px;top:250px"><div><video style="width:400px;height:200px;background:#543" muted></video></div></div>

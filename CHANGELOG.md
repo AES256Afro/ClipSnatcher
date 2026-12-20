@@ -2,9 +2,14 @@
 
 All notable changes to ClipSnatcher. Versions match `extension/manifest.json`.
 
-## Unreleased
+## 1.8.0 (2026-12-20)
 
+- **X saves work again.** X now refuses the embed request ClipSnatcher used (every save failed with "X returned an error (403)"). ClipSnatcher now reads the post from your open x.com tab, where X has already loaded it. A pasted X link works when that post is open in a tab; otherwise the message says to open it on x.com first.
+- **Instagram.** Save reels and video posts, including each video of a carousel, with the hover button, the right-click menu or a pasted link. Uses your Instagram login in this browser, so you must be logged in.
+- **Bluesky.** Save the video of a Bluesky post (or of the post it quotes). The file saved is the one the author uploaded, with sound.
+- **Saves go straight into Downloads by default.** New installs no longer use a `ClipSnatcher/X`, `ClipSnatcher/Reddit` folder layout. Settings → Folder and "Separate subfolder per site" bring it back. Settings you already saved are kept.
 - **US spelling in the interface.** History, Settings and the star button say "favorites", a canceled download reads "Canceled", and the sort menu says "Title A to Z".
+- Chrome asks to approve the new site access (Instagram, Bluesky) when this version installs.
 
 ## 1.7.1 (2026-11-29)
 

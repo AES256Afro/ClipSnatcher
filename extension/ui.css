@@ -77,6 +77,8 @@ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; bac
 .badge.x { background: #1d1d1f; color: #fff; border-color: #4a4a52; }
 .badge.reddit { background: #c93400; color: #fff; }
 .badge.facebook { background: #1259c3; color: #fff; }
+.badge.instagram { background: #c1355e; color: #fff; }
+.badge.bluesky { background: #0a63d6; color: #fff; }
 
 .row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px; border-radius: var(--radius); }
 .row:hover, .row:focus-within { background: var(--bg-soft); }

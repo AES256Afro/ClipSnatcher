@@ -17,14 +17,18 @@ This information is never sent to the developer or to any third party. You can e
 
 ClipSnatcher makes network requests only when you ask it to save a video. They go to the site that hosts that post, and to the host of the video file:
 
-- **X / Twitter:** `cdn.syndication.twimg.com`, `video.twimg.com`, `pbs.twimg.com`
+- **X / Twitter:** `video.twimg.com`, `pbs.twimg.com`, and `cdn.syndication.twimg.com` when the post isn't open in a tab (see below)
 - **Reddit:** `reddit.com`, `redd.it`
 - **Facebook:** `facebook.com`, `fb.watch`, `fbcdn.net`
+- **Instagram:** `instagram.com`, `cdninstagram.com`, `fbcdn.net`
+- **Bluesky:** `public.api.bsky.app` (the post), `plc.directory` (which server keeps the author's files), that server (for Bluesky's own accounts, `*.host.bsky.network`, which hands the file over from Bluesky's storage), and `video.bsky.app` (the thumbnail)
 - **Direct video links:** if you save a direct link to a video file (for example by right-clicking a video on another site), your browser downloads the file from that host.
 - **Videos hosted elsewhere:** if a Reddit post points at a video file on another host such as `i.imgur.com`, ClipSnatcher tells you which host it is and downloads from it only after you confirm. "Download again" on a video you saved this way uses the same host without asking a second time.
 - **Redirects:** if a site's video address redirects to a different host, ClipSnatcher stops the download and removes the file. Chrome will already have contacted that host by then.
 
-For Reddit and Facebook, these requests are made by your browser in the same way as when you visit the site, which means they include your existing login for that site if you have one. This is what allows the extension to see posts that you can see. The download itself is an ordinary Chrome download, so Chrome sends the video host whatever cookies it already holds for that host, as it would for any download. ClipSnatcher does not read, store or transmit your passwords or login cookies.
+**X posts are read from your open x.com tabs.** X no longer answers ClipSnatcher's request for a post's details. When you save an X post, ClipSnatcher looks for that post in your open x.com tabs (the tab you saved from first) and reads its video addresses from the data the page has already loaded. It reads only that one post and sends nothing to the page. If no tab has it, ClipSnatcher asks you to open the post on x.com.
+
+For Reddit, Facebook and Instagram, these requests are made by your browser in the same way as when you visit the site, which means they include your existing login for that site if you have one. This is what allows the extension to see posts that you can see. The download itself is an ordinary Chrome download, so Chrome sends the video host whatever cookies it already holds for that host, as it would for any download. ClipSnatcher does not read, store or transmit your passwords or login cookies.
 
 Thumbnails are fetched only from the same site's own media host. When the quality setting asks for a size limit, ClipSnatcher also asks that same media host how large each version of the video is (a request for the size only, not the video) before choosing one.
 
@@ -43,8 +47,8 @@ No request is ever made to a server belonging to this project, because there isn
 - **Context menus** (`contextMenus`): to add "Save video" to the right-click menu.
 - **Active tab** (`activeTab`): when you use that right-click menu on another website, to read the page's title so the saved file gets a useful name.
 - **Offscreen document** (`offscreen`): to join Reddit's separate video and audio files on your computer.
-- **Scripting** (`scripting`): when ClipSnatcher is installed or updated, to add its own Save-button script again to X, Reddit and Facebook tabs that were already open, so Save keeps working without refreshing them. It only runs the script that ships inside the extension, only on those sites.
-- **Site access (X, Reddit, Facebook):** to show the Save button on videos, to look up the video file for the post you chose, and to pre-fill the popup with the address of the post you are on.
+- **Scripting** (`scripting`): when ClipSnatcher is installed or updated, to add its own Save-button script again to X, Reddit, Facebook, Instagram and Bluesky tabs that were already open, so Save keeps working without refreshing them; and, when you save an X post, to read that post from an open x.com tab (see Network requests). It only runs code that ships inside the extension, only on those sites.
+- **Site access (X, Reddit, Facebook, Instagram, Bluesky):** to show the Save button on videos, to look up the video file for the post you chose, and to pre-fill the popup with the address of the post you are on.
 - **Notifications (optional)** (`notifications`): not granted at install. Chrome asks you for it only if you switch on system notifications in Settings; then a notification appears when a save fails while you're looking elsewhere. Clicking it opens ClipSnatcher's history.
 - **Native messaging (optional)** (`nativeMessaging`): not granted at install. Chrome asks you for it only if you switch on the optional copy helper in Settings.
 

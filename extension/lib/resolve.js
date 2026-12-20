@@ -21,13 +21,20 @@ export class ResolveError extends Error {}
 const WITH_LOGIN = { credentials: 'include', cache: 'no-store' };
 const TIMEOUT_MS = 20000;
 
-export const SITE_LABEL = { x: 'X', reddit: 'Reddit', facebook: 'Facebook' };
+export const SITE_LABEL = { x: 'X', reddit: 'Reddit', facebook: 'Facebook', instagram: 'Instagram', bluesky: 'Bluesky' };
+
+// The sites in words, for messages.
+export const SITES_TEXT = 'X, Reddit, Facebook, Instagram and Bluesky';
 
 // The only hosts a site's own videos (and thumbnails) are served from.
 const MEDIA_HOSTS = {
   x: /(^|\.)twimg\.com$/,
   reddit: /(^|\.)redd\.it$/,
   facebook: /(^|\.)fbcdn\.net$/,
+  instagram: /(^|\.)(cdninstagram\.com|fbcdn\.net)$/,
+  // Bluesky's own servers, and the storage bucket their blob downloads redirect to.
+  // Videos on a self-hosted server need a yes from the user, like any other host.
+  bluesky: /(^|\.)(bsky\.network|bsky\.app)$|^[a-z0-9-]+-host-bsky-network-public\.[0-9a-f]+\.r2\.cloudflarestorage\.com$/,
 };
 
 export function hostOf(url) {
@@ -43,7 +50,7 @@ export function isSiteMediaUrl(site, url) {
 
 // YouTube is left out on purpose: the Chrome Web Store doesn't allow extensions that
 // download from it. Its links get this answer, so nobody waits for support to arrive.
-export const YOUTUBE_MESSAGE = 'ClipSnatcher doesn’t save YouTube videos: the Chrome Web Store doesn’t allow extensions that download from YouTube. It saves from X, Reddit and Facebook posts, and from links straight to a video file.';
+export const YOUTUBE_MESSAGE = 'ClipSnatcher doesn’t save YouTube videos: the Chrome Web Store doesn’t allow extensions that download from YouTube. It saves from ' + SITES_TEXT + ' posts, and from links straight to a video file.';
 export const isYouTube = (url) => /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(hostOf(url));
 
 export function detectSite(url) {
@@ -51,6 +58,8 @@ export function detectSite(url) {
   if (h === 'x.com' || h === 'twitter.com') return 'x';
   if (h === 'reddit.com' || h === 'redd.it' || h === 'v.redd.it') return 'reddit';
   if (h === 'facebook.com' || h === 'fb.watch' || h === 'fb.com') return 'facebook';
+  if (h === 'instagram.com' || h === 'instagr.am') return 'instagram';
+  if (h === 'bsky.app') return 'bluesky';
   return null;
 }
 
@@ -63,6 +72,8 @@ export function isPostUrl(url) {
   const { hostname, pathname } = new URL(u);
   if (site === 'x') return /\/status(?:es)?\/\d+/.test(pathname);
   if (site === 'facebook') return fbIsSinglePost(u);
+  if (site === 'instagram') return !!igShortcode(u);
+  if (site === 'bluesky') return !!bskyPost(u);
   return /\/comments\/[a-z0-9]+/i.test(pathname) || /^\/(r|u|user)\/[^/]+\/s\/[A-Za-z0-9]+/.test(pathname)
     || (hostname === 'redd.it' && /^\/[a-z0-9]+\/?$/i.test(pathname)) || (hostname === 'v.redd.it' && /^\/[A-Za-z0-9]+/.test(pathname));
 }
@@ -106,6 +117,8 @@ function normalizeUrl(url, site) {
     const u = new URL(url);
     if (site === 'reddit' && /^((np|new|sh|m|www)\.)?reddit\.com$/.test(u.hostname)) u.hostname = 'www.reddit.com';
     if (site === 'facebook') u.hostname = /(^|\.)fb\.watch$/.test(u.hostname) ? 'fb.watch' : 'www.facebook.com';
+    if (site === 'instagram') u.hostname = 'www.instagram.com';
+    if (site === 'bluesky') u.hostname = 'bsky.app';
     u.protocol = 'https:';
     return u.href;
   } catch { return url; }
@@ -130,8 +143,10 @@ async function net(url, opts = {}, label) {
  * @param {{ pageUrl?: string, postUrl?: string, videoSrc?: string, titleHint?: string, index?: number,
  *   quoted?: boolean, packaged?: string, allowHost?: string, force?: boolean }} [hint]
  *   extra details from the page (already validated by the caller)
+ * @param {{ pasted?: boolean, readXPost?: ((id: string) => Promise<any>) | null }} [opts]
+ *   readXPost: finds an X post in the user's open x.com tabs (see lib/xpage.js), or null
  */
-export async function resolve(input, hint = {}, { pasted = false } = {}) {
+export async function resolve(input, hint = {}, { pasted = false, readXPost = null } = {}) {
   const raw = canonicalUrl(pasted ? extractUrl(input) : String(input || ''));
   if (!raw) throw new ResolveError('That doesn’t look like a link. Paste the address of a post.');
   const site = detectSite(raw);
@@ -141,8 +156,10 @@ export async function resolve(input, hint = {}, { pasted = false } = {}) {
 
   if (site) {
     try {
-      if (site === 'x') return await resolveX(url, hint);
+      if (site === 'x') return await resolveX(url, hint, readXPost);
       if (site === 'reddit') return await resolveReddit(url, hint);
+      if (site === 'instagram') return await resolveInstagram(url, hint);
+      if (site === 'bluesky') return await resolveBluesky(url, hint);
       return await resolveFacebook(url, hint);
     } catch (err) {
       // Last resort: the page handed us the video file itself.
@@ -156,7 +173,7 @@ export async function resolve(input, hint = {}, { pasted = false } = {}) {
     return { site: 'web', id: shortHash(url), title: hint.titleHint || fileStem(url), author: '', sourceUrl: isHttp(hint.pageUrl) ? hint.pageUrl : url, thumb: null, items: [{ kind: 'direct', url, index: 1 }] };
   }
   if (hintSrc) return directFromHint(url, hint, hintSrc, 'web');
-  throw new ResolveError('ClipSnatcher can’t save from that site. It saves from X, Reddit and Facebook posts, and from links straight to a video file (.mp4, .webm, .mov).');
+  throw new ResolveError('ClipSnatcher can’t save from that site. It saves from ' + SITES_TEXT + ' posts, and from links straight to a video file (.mp4, .webm, .mov).');
 }
 
 function directFromHint(url, hint, src, site) {
@@ -182,18 +199,54 @@ function xVideos(tweet) {
   return (tweet?.mediaDetails || []).filter((m) => m.type === 'video' || m.type === 'animated_gif');
 }
 
-async function resolveX(url, hint) {
-  const m = url.match(/\/status(?:es)?\/(\d+)/);
-  if (!m) throw new ResolveError('That X link isn’t a single post. Open the post itself, then save from there.');
-  const id = m[1];
+export const X_OPEN_POST = 'X no longer shares posts with apps outside x.com. Open the post on x.com in this browser, then save it with the Save button, the right-click menu, or by pasting its link again.';
+
+// A post as X's own web app holds it (read from an open x.com tab), in the shape of the
+// embed endpoint's answer, so one parser handles both. The data came from a web page, so
+// every field is checked here and the video addresses again by the caller.
+export function xPostFromPage(p) {
+  if (!p || typeof p !== 'object' || !/^\d{1,25}$/.test(p.id_str || '')) return null;
+  const media = (Array.isArray(p.media) ? p.media : []).slice(0, 20).map((m) => ({
+    type: m?.type === 'video' || m?.type === 'animated_gif' ? m.type : 'other',
+    media_url_https: typeof m?.media_url_https === 'string' ? m.media_url_https : '',
+    video_info: {
+      duration_millis: Number(m?.duration_millis) || 0,
+      variants: (Array.isArray(m?.variants) ? m.variants : []).slice(0, 20)
+        .filter((v) => typeof v?.url === 'string' && isSiteMediaUrl('x', v.url))
+        .map((v) => ({ content_type: String(v.content_type || ''), bitrate: Number(v.bitrate) || 0, url: v.url })),
+    },
+  }));
+  return {
+    id_str: p.id_str,
+    text: typeof p.full_text === 'string' ? p.full_text.slice(0, 2000) : '',
+    user: { screen_name: typeof p.screen_name === 'string' ? p.screen_name : '' },
+    mediaDetails: media,
+    quoted_tweet: p.quoted ? xPostFromPage(p.quoted) : undefined,
+  };
+}
+
+async function xFromEmbed(id) {
   const res = await net(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&token=${xToken(id)}&lang=en`, { cache: 'no-store' }, 'X');
   if (res.status === 404) throw new ResolveError('X says this post doesn’t exist or isn’t public.');
+  // Since December 2026 X refuses this request unless it carries a signature made by
+  // X's own scripts, so it now fails with 403 for every post.
+  if (res.status === 403) throw new ResolveError(X_OPEN_POST);
   if (!res.ok) throw new ResolveError(`X returned an error (${res.status}). Try again in a moment.`);
   const text = await res.text();
   if (!text) throw new ResolveError('X didn’t share this post (it may be age-restricted or from a protected account).');
   let tweet;
   try { tweet = JSON.parse(text); } catch { throw new ResolveError('X sent back something unexpected. Try again in a moment.'); }
   if (tweet.__typename === 'TweetTombstone') throw new ResolveError('This post is unavailable (deleted, protected or age-restricted).');
+  return tweet;
+}
+
+async function resolveX(url, hint, readXPost) {
+  const m = url.match(/\/status(?:es)?\/(\d+)/);
+  if (!m) throw new ResolveError('That X link isn’t a single post. Open the post itself, then save from there.');
+  const id = m[1];
+  let tweet = null;
+  if (readXPost) tweet = xPostFromPage(await readXPost(id).catch(() => null));
+  tweet ||= await xFromEmbed(id);
 
   let source = tweet;
   let vids = xVideos(tweet);
@@ -233,6 +286,176 @@ async function resolveX(url, hint) {
     sourceUrl: `https://x.com/${user || 'i'}/status/${postId}`,
     thumb: smallXImage(picked[0].v.media_url_https),
     items,
+  };
+}
+
+/* ------------------------------------------------------------------- Instagram */
+
+// /p/CODE, /reel/CODE, /reels/CODE, /tv/CODE, also behind a user name (/name/reel/CODE).
+export function igShortcode(url) {
+  try {
+    const u = new URL(url);
+    if (!/(^|\.)(instagram\.com|instagr\.am)$/.test(u.hostname)) return null;
+    const m = u.pathname.match(/^\/(?:[A-Za-z0-9._]{1,30}\/)?(?:p|reels?|tv)\/([A-Za-z0-9_-]{5,64})\/?$/);
+    return m ? m[1] : null;
+  } catch { return null; }
+}
+
+// A shortcode is the media ID written in base 64 (Instagram's own alphabet). Codes of
+// posts from private accounts are longer: only the first 11 characters are the ID.
+export function igMediaId(code) {
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  let id = 0n;
+  for (const c of code.slice(0, 11)) id = id * 64n + BigInt(A.indexOf(c));
+  return id.toString();
+}
+
+// The public app ID Instagram's own web app sends with every API request.
+const IG_APP_ID = '936619743392459';
+
+function igVariants(media) {
+  const seen = new Set();
+  return (Array.isArray(media?.video_versions) ? media.video_versions : [])
+    .filter((v) => isSiteMediaUrl('instagram', v?.url) && !seen.has(v.url) && seen.add(v.url))
+    .map((v) => ({ kind: 'direct', url: v.url, height: Math.min(Number(v.width) || 0, Number(v.height) || 0), bitrate: 0, estBytes: 0 }))
+    .sort((a, b) => b.height - a.height);
+}
+
+function igThumb(media) {
+  const c = (Array.isArray(media?.image_versions2?.candidates) ? media.image_versions2.candidates : [])
+    .filter((x) => isSiteMediaUrl('instagram', x?.url));
+  // The smallest picture at least 160 wide is plenty for the history thumbnail.
+  c.sort((a, b) => (Number(a.width) || 0) - (Number(b.width) || 0));
+  return (c.find((x) => Number(x.width) >= 160) || c[c.length - 1])?.url || null;
+}
+
+async function resolveInstagram(url, hint) {
+  const code = igShortcode(url);
+  if (!code) throw new ResolveError('That Instagram link isn’t a single post or reel. Open the post itself, then save from there.');
+  const res = await net(`https://www.instagram.com/api/v1/media/${igMediaId(code)}/info/`, { ...WITH_LOGIN, headers: { 'X-IG-App-ID': IG_APP_ID, Accept: 'application/json' } }, 'Instagram');
+  const loginNeeded = 'Instagram only shows this post to people who are logged in. Log in to Instagram in this browser, then try again.';
+  if (res.status === 401 || res.status === 403) throw new ResolveError(loginNeeded);
+  if (res.status === 404 || res.status === 400) throw new ResolveError('Instagram says this post doesn’t exist, or it’s from a private account you don’t follow.');
+  if (!res.ok) throw new ResolveError(`Instagram returned an error (${res.status}). Try again in a moment.`);
+  let data;
+  try { data = JSON.parse(await res.text()); } catch { throw new ResolveError(loginNeeded); }
+  const post = data?.items?.[0];
+  if (!post) throw new ResolveError(data?.message === 'login_required' ? loginNeeded : 'Instagram didn’t share this post.');
+
+  // A carousel holds pictures and videos; only the videos count, numbered in order.
+  const parts = Array.isArray(post.carousel_media) ? post.carousel_media : [post];
+  let vids = parts.map((m) => ({ m, variants: igVariants(m) })).filter((v) => v.variants.length).map((v, i) => ({ ...v, index: i + 1 }));
+  if (!vids.length) throw new ResolveError('No video found in this post.');
+  // ?img_index=N in the address is the Nth slide of the carousel, pictures included.
+  const slide = Number(new URL(url).searchParams.get('img_index')) || 0;
+  const slideMedia = slide >= 1 ? parts[slide - 1] : null;
+  const bySlide = slideMedia && vids.find((v) => v.m === slideMedia);
+  const want = hint.index || 0;
+  if (bySlide) vids = [bySlide];
+  else if (want >= 1 && want <= vids.length) vids = [vids[want - 1]];
+
+  const items = vids.map(({ m, variants, index }) => ({ ...variants[0], index, thumb: igThumb(m), variants }));
+  const user = /^[A-Za-z0-9._]{1,30}$/.test(post.user?.username || '') ? post.user.username : '';
+  const caption = String(post.caption?.text || '').replace(/\s+/g, ' ').trim();
+  const kind = post.product_type === 'clips' ? 'reel' : 'p';
+  return {
+    site: 'instagram',
+    id: /^[A-Za-z0-9_-]+$/.test(post.code || '') ? post.code : code,
+    title: caption.slice(0, 200) || (user ? `Video by @${user}` : `Instagram video ${code}`),
+    author: user ? '@' + user : '',
+    sourceUrl: `https://www.instagram.com/${kind}/${code}/`,
+    thumb: items[0].thumb,
+    items,
+  };
+}
+
+/* --------------------------------------------------------------------- Bluesky */
+
+// bsky.app/profile/<handle or did>/post/<record key>
+export function bskyPost(url) {
+  try {
+    const u = new URL(url);
+    if (!/^(www\.)?bsky\.app$/.test(u.hostname)) return null;
+    const m = u.pathname.match(/^\/profile\/([A-Za-z0-9._:%-]{3,256})\/post\/([A-Za-z0-9]{1,64})\/?$/);
+    if (!m) return null;
+    const actor = decodeURIComponent(m[1]);
+    return /^did:(plc|web):[A-Za-z0-9._:-]+$/.test(actor) || /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(actor) ? { actor, rkey: m[2] } : null;
+  } catch { return null; }
+}
+
+const BSKY_API = 'https://public.api.bsky.app/xrpc/';
+
+async function bskyGet(method, params) {
+  const res = await net(BSKY_API + method + '?' + new URLSearchParams(params), { cache: 'no-store' }, 'Bluesky');
+  if (res.status === 400 || res.status === 404) return null;
+  if (!res.ok) throw new ResolveError(`Bluesky returned an error (${res.status}). Try again in a moment.`);
+  try { return JSON.parse(await res.text()); } catch { throw new ResolveError('Bluesky sent back something unexpected. Try again in a moment.'); }
+}
+
+// The videos of a post as Bluesky's API shows it: its own, and those of a quoted post.
+function bskyVideos(post) {
+  const own = [], quoted = [];
+  const fromView = (v, did, into) => {
+    const t = v?.$type || '';
+    if (t === 'app.bsky.embed.video#view' && /^[a-z0-9]{20,100}$/.test(v.cid || '')) into.push({ did, cid: v.cid, thumb: v.thumbnail });
+    else if (t === 'app.bsky.embed.recordWithMedia#view') { fromView(v.media, did, into); fromView(v.record, did, quoted); }
+    else if (t === 'app.bsky.embed.record#view') {
+      const rec = v.record?.record || v.record;   // recordWithMedia nests one level deeper
+      for (const e of Array.isArray(rec?.embeds) ? rec.embeds : []) fromView(e, rec.author?.did, quoted);
+    }
+  };
+  fromView(post.embed, post.author?.did, own);
+  return { own, quoted };
+}
+
+// Where an account's files are kept: the server named in its DID document.
+async function bskyServer(did) {
+  let docUrl;
+  if (did.startsWith('did:plc:')) docUrl = 'https://plc.directory/' + did;
+  else if (did.startsWith('did:web:')) docUrl = `https://${did.slice(8).replace(/:/g, '/')}/.well-known/did.json`;
+  else return null;
+  const res = await net(docUrl, { cache: 'no-store' }, 'Bluesky');
+  if (!res.ok) return null;
+  let doc;
+  try { doc = JSON.parse(await res.text()); } catch { return null; }
+  const svc = (Array.isArray(doc?.service) ? doc.service : []).find((s) => String(s?.id || '').endsWith('#atproto_pds'));
+  const endpoint = canonicalUrl(svc?.serviceEndpoint);
+  return endpoint && /^https:/.test(endpoint) ? endpoint.replace(/\/+$/, '') : null;
+}
+
+async function resolveBluesky(url, hint) {
+  const ref = bskyPost(url);
+  if (!ref) throw new ResolveError('That Bluesky link isn’t a single post. Open the post itself, then save from there.');
+  let did = ref.actor;
+  if (!did.startsWith('did:')) {
+    did = (await bskyGet('com.atproto.identity.resolveHandle', { handle: ref.actor }))?.did || '';
+    if (!/^did:/.test(did)) throw new ResolveError('Bluesky doesn’t know that account.');
+  }
+  const post = (await bskyGet('app.bsky.feed.getPosts', { uris: `at://${did}/app.bsky.feed.post/${ref.rkey}` }))?.posts?.[0];
+  if (!post) throw new ResolveError('Bluesky says this post doesn’t exist or was deleted.');
+
+  const { own, quoted } = bskyVideos(post);
+  const vids = hint.quoted && quoted.length ? quoted : own.length ? own : quoted;
+  if (!vids.length) throw new ResolveError('No video found in this post.');
+  const v = vids[0];   // a Bluesky post holds at most one video
+  if (!/^did:(plc|web):[A-Za-z0-9._:-]+$/.test(v.did || '')) throw new ResolveError('Bluesky sent back something unexpected. Try again in a moment.');
+  const server = await bskyServer(v.did);
+  if (!server) throw new ResolveError('Couldn’t find the server that keeps this video. Try again in a moment.');
+  // The file as it was uploaded (an MP4 with sound). The player streams cut-up copies instead.
+  const file = `${server}/xrpc/com.atproto.sync.getBlob?did=${encodeURIComponent(v.did)}&cid=${v.cid}`;
+  const size = Number(post.record?.embed?.video?.size || post.record?.embed?.media?.video?.size) || 0;
+  const thumb = isSiteMediaUrl('bluesky', v.thumb) ? v.thumb : null;
+  const item = { kind: 'direct', url: file, height: 0, bitrate: 0, estBytes: v.did === did ? size : 0 };
+  const handle = /^[A-Za-z0-9.-]{3,253}$/.test(post.author?.handle || '') ? post.author.handle : '';
+  const text = String(post.record?.text || '').replace(/\s+/g, ' ').trim();
+  return {
+    site: 'bluesky',
+    id: ref.rkey,
+    title: text.slice(0, 200) || (handle ? `Video by @${handle}` : `Bluesky video ${ref.rkey}`),
+    author: handle ? '@' + handle : '',
+    sourceUrl: `https://bsky.app/profile/${handle || did}/post/${ref.rkey}`,
+    thumb,
+    items: [{ ...item, index: 1, thumb, variants: [item] }],
   };
 }
 

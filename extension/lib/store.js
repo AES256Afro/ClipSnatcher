@@ -14,7 +14,7 @@ import { isSiteMediaUrl } from './resolve.js';
  * @property {string} id            random id
  * @property {string} title         post title (or file name)
  * @property {string} author        "@handle", "r/subreddit" or ""
- * @property {'x'|'reddit'|'facebook'|'web'} site
+ * @property {'x'|'reddit'|'facebook'|'instagram'|'bluesky'|'web'} site
  * @property {string} sourceUrl     the post (or page) the video came from
  * @property {string} mediaUrl      the video file's address (Reddit: the picture-only track when merged)
  * @property {string} mediaHost     host of mediaUrl; agreed to once, so "Download again" may reuse it
@@ -37,8 +37,8 @@ import { isSiteMediaUrl } from './resolve.js';
  */
 
 export const DEFAULT_SETTINGS = {
-  folder: 'ClipSnatcher',     // subfolder inside Chrome's Downloads folder
-  perSite: true,           // ClipSnatcher/X, ClipSnatcher/Reddit, ...
+  folder: '',              // subfolder inside Chrome's Downloads folder; empty saves straight into Downloads
+  perSite: false,          // a subfolder per site (X, Reddit, ...) inside that folder
   hoverButton: true,       // floating "Save" button over videos
   authorInName: true,      // prefix filenames with @author when known
   nameTemplate: '',        // file name like "{date} {author} - {title}"; empty for the usual name
@@ -185,7 +185,7 @@ export function cleanImportedEntry(e) {
   const link = (v) => {
     try { const u = new URL(v); return (u.protocol === 'https:' || u.protocol === 'http:') && !u.username && !u.password ? u.href : ''; } catch { return ''; }
   };
-  const site = ['x', 'reddit', 'facebook', 'web'].includes(e.site) ? e.site : 'web';
+  const site = ['x', 'reddit', 'facebook', 'instagram', 'bluesky', 'web'].includes(e.site) ? e.site : 'web';
   const path = str(e.path, 4096);
   return {
     id: e.id, title: str(e.title, 1000) || 'video', author: str(e.author, 200), site,
